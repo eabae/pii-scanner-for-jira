@@ -1,0 +1,24 @@
+FAKE TEST DATA - every value below is synthetic, for PII Scanner demos only.
+Enable the GDPR and CCPA country packs in settings before uploading.
+
+== EU / UK (fictional people) ==
+IBAN (DE): DE89 3704 0044 0532 0130 00
+IBAN (GB): GB82 WEST 1234 5698 7654 32
+Steuer-ID: 86095742719
+NIR (securite sociale): 285077512345655
+DNI: 12345678Z
+Codice Fiscale: TSTPRS90A01H501Z
+BSN: 111222333
+PESEL: 90010112349
+National Insurance number: AB 12 34 56 C
+
+== United States (fictional people) ==
+SSN: 123-45-6789
+ITIN: 912-70-1234
+Medicare MBI: 1EG4-TE5-MK73
+Bank routing (ABA): 011000015
+Phone: (415) 555-0100
+Passport: C12345678
+Email: jane.doe@example.com
+
+Driver's license: D1234567

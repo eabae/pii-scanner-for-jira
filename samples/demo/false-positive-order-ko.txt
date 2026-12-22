@@ -1,0 +1,6 @@
+FAKE TEST DATA - every value below is synthetic, for PII Scanner demos only.
+시험용 가짜 데이터 - 아래 값은 모두 데모용으로 만든 가짜 값입니다.
+
+[쇼핑몰 주문 내역 - 개인정보 없음]
+주문번호: 4000-1234-5678-9017  (사내 주문 시스템 번호이며 카드번호가 아님)
+상품: 무선 마우스 2개, 배송 상태: 출고 완료

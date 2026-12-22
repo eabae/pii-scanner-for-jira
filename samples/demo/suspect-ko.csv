@@ -1,0 +1,6 @@
+# FAKE TEST DATA - every value below is synthetic, for PII Scanner demos only.
+# 시험용 가짜 데이터 - 아래 값은 모두 데모용으로 만든 가짜 값입니다.
+name,rrn,phone,email,card
+고객A(가명),900101-1234568,010-0000-0000,test@example.com,4111-1111-1111-1111
+고객B(가명),850315-2345678,02-0000-0000,demo.user@example.org,5500-0000-0000-0004
+고객C(가명),010704-3456789,,,

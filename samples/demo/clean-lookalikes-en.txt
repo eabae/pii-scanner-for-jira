@@ -1,0 +1,9 @@
+FAKE TEST DATA - every value below is synthetic, for PII Scanner demos only.
+
+These look like identifiers but fail validation - expect zero findings with all packs on.
+IBAN-like: DE90 3704 0044 0532 0130 00
+SSN-like: 000-12-3456 (area 000 is never issued)
+SSN-like: 666-12-3456 (area 666 is never issued)
+Eleven digits with no keyword nearby: 86095742719
+Codice-Fiscale-like: TSTPRS90A01H501A
+Build number 2026.01.15, ticket REL-4821

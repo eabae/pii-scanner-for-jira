@@ -1,0 +1,14 @@
+/*
+ * AG Grid 아이콘 글꼴(agGridQuartz)을 정적 파일로 불러온다 (결정 5).
+ * ag-theme-quartz.css는 이 글꼴을 data: URI로 넣어 두는데, Forge Custom UI CSP(font-src)가 data: 글꼴을 막아
+ * Console에 위반이 나고 아이콘이 빠진다. 그래서 테마는 ag-theme-quartz-no-font.css를 쓰고,
+ * 같은 글꼴을 빌드 산출물(static/media)에 파일로 넣어 'self'에서 읽게 한다.
+ * fonts/agGridQuartz.woff2 = ag-grid-community/styles/agGridQuartzFont.css의 data: URI를 디코딩한 것.
+ * ag-grid-community를 올리면 다시 뽑는다: node scripts/extract-ag-grid-font.js
+ */
+@font-face {
+  font-family: "agGridQuartz";
+  src: url("./fonts/agGridQuartz.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+}

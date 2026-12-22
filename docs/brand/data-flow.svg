@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="t d">
+  <title id="t">PII Scanner for Jira — data flow</title>
+  <desc id="d">Attachments and issue text are scanned in memory on Atlassian Forge. Only counts by type and severity are kept in issue properties and the audit log. Detected values are discarded; masked values go only to the detail view in the browser.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#44546F"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#C9372C"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: #172B4D; }
+    .h { font-size: 30px; font-weight: 700; }
+    .sub { font-size: 17px; fill: #44546F; }
+    .lbl { font-size: 19px; font-weight: 600; }
+    .sm { font-size: 15px; fill: #44546F; }
+    .tag { font-size: 13px; font-weight: 700; letter-spacing: .06em; fill: #44546F; }
+    .line { stroke: #44546F; stroke-width: 2.5; fill: none; }
+    .drop { stroke: #C9372C; stroke-width: 2.5; fill: none; stroke-dasharray: 7 6; }
+  </style>
+
+  <rect width="1200" height="630" fill="#FFFFFF"/>
+  <text x="60" y="70" class="h">Scan, count, discard</text>
+  <text x="60" y="102" class="sub">PII Scanner for Jira keeps counts by type. Detected values are never stored — raw or masked.</text>
+
+  <!-- Jira inputs -->
+  <text x="60" y="160" class="tag">JIRA CLOUD</text>
+  <rect x="60" y="175" width="262" height="86" rx="10" fill="#E9F2FF" stroke="#0C66E4" stroke-width="2"/>
+  <text x="76" y="212" class="lbl">Attachments</text>
+  <text x="76" y="240" class="sm">xlsx · pdf · docx · hwpx · zip …</text>
+  <rect x="60" y="285" width="262" height="86" rx="10" fill="#E9F2FF" stroke="#0C66E4" stroke-width="2"/>
+  <text x="76" y="322" class="lbl">Issue text</text>
+  <text x="76" y="350" class="sm">summary · description · comments</text>
+
+  <!-- Forge box -->
+  <rect x="340" y="140" width="420" height="390" rx="14" fill="#F7F8F9" stroke="#8590A2" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="362" y="168" class="tag">ATLASSIAN FORGE · RUNS ON ATLASSIAN · NO EGRESS</text>
+  <rect x="380" y="190" width="340" height="70" rx="10" fill="#FFFFFF" stroke="#44546F" stroke-width="2"/>
+  <text x="400" y="222" class="lbl">Extract text in memory</text>
+  <text x="400" y="246" class="sm">file bytes are never saved</text>
+  <rect x="380" y="290" width="340" height="70" rx="10" fill="#FFFFFF" stroke="#44546F" stroke-width="2"/>
+  <text x="400" y="322" class="lbl">Detect PII</text>
+  <text x="400" y="346" class="sm">checksums + context words, 4 country packs</text>
+  <rect x="560" y="400" width="160" height="96" rx="10" fill="#DCFFF1" stroke="#1F845A" stroke-width="2"/>
+  <text x="578" y="434" class="lbl">Counts</text>
+  <text x="578" y="458" class="sm">by type and</text>
+  <text x="578" y="478" class="sm">severity</text>
+  <rect x="380" y="400" width="160" height="96" rx="10" fill="#FFECEB" stroke="#C9372C" stroke-width="2"/>
+  <text x="398" y="434" class="lbl">Values</text>
+  <text x="398" y="458" class="sm">raw + masked</text>
+  <text x="398" y="478" class="sm">in memory only</text>
+
+  <!-- arrows inside -->
+  <path d="M322 218 H350 V218 H376" class="line" marker-end="url(#arrow)"/>
+  <path d="M322 328 H350 V240 H376" class="line" marker-end="url(#arrow)"/>
+  <path d="M550 260 V286" class="line" marker-end="url(#arrow)"/>
+  <path d="M460 360 V396" class="line" marker-end="url(#arrow)"/>
+  <path d="M640 360 V396" class="line" marker-end="url(#arrow)"/>
+
+  <!-- outputs -->
+  <text x="810" y="160" class="tag">KEPT</text>
+  <rect x="810" y="175" width="330" height="66" rx="10" fill="#DCFFF1" stroke="#1F845A" stroke-width="2"/>
+  <text x="830" y="203" class="lbl">Issue properties + JQL</text>
+  <text x="830" y="227" class="sm">status and counts per file / source</text>
+  <rect x="810" y="255" width="330" height="66" rx="10" fill="#DCFFF1" stroke="#1F845A" stroke-width="2"/>
+  <text x="830" y="283" class="lbl">Audit log (180 days)</text>
+  <text x="830" y="307" class="sm">who, when, which file, counts</text>
+  <rect x="810" y="335" width="330" height="66" rx="10" fill="#DCFFF1" stroke="#1F845A" stroke-width="2"/>
+  <text x="830" y="363" class="lbl">Optional comment</text>
+  <text x="830" y="387" class="sm">"Description: RRN 1 (values not shown)"</text>
+  <path d="M720 448 H770 V208 H806" class="line" marker-end="url(#arrow)"/>
+  <path d="M770 288 H806" class="line" marker-end="url(#arrow)"/>
+  <path d="M770 368 H806" class="line" marker-end="url(#arrow)"/>
+
+  <text x="810" y="466" class="tag">NOT KEPT</text>
+  <rect x="810" y="478" width="155" height="86" rx="10" fill="#FFFFFF" stroke="#C9372C" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="826" y="510" class="lbl">Discarded</text>
+  <text x="826" y="534" class="sm">when the scan</text>
+  <text x="826" y="554" class="sm">finishes</text>
+  <rect x="985" y="478" width="155" height="86" rx="10" fill="#FFFFFF" stroke="#C9372C" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="1001" y="510" class="lbl">Detail view</text>
+  <text x="1001" y="534" class="sm">masked, browser</text>
+  <text x="1001" y="554" class="sm">memory, on demand</text>
+  <path d="M420 496 V514 H806" class="drop" marker-end="url(#arrowRed)"/>
+  <path d="M500 496 V588 H1062 V568" class="drop" marker-end="url(#arrowRed)"/>
+
+  <text x="60" y="616" class="sm">Only users who can read the file or text can open the detail view. Nothing leaves Atlassian.</text>
+</svg>

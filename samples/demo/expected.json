@@ -1,0 +1,208 @@
+{
+  "suspect-ko.txt": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 2,
+      "common-phone-kr": 2,
+      "common-email": 1,
+      "common-card": 1,
+      "kr-brn": 1,
+      "kr-passport": 1,
+      "kr-driver-license": 1,
+      "kr-health-insurance": 1
+    }
+  },
+  "suspect-ko.csv": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 3,
+      "common-phone-kr": 2,
+      "common-email": 2,
+      "common-card": 2
+    }
+  },
+  "suspect-ko.xlsx": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 2,
+      "common-phone-kr": 2,
+      "common-email": 2,
+      "common-card": 2,
+      "kr-brn": 1
+    }
+  },
+  "suspect-ko.docx": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 1,
+      "common-phone-kr": 1,
+      "common-email": 1,
+      "kr-passport": 1,
+      "common-card": 1
+    }
+  },
+  "suspect-ko.pdf": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 1,
+      "common-phone-kr": 1,
+      "common-email": 1,
+      "common-card": 1
+    }
+  },
+  "suspect-ko.pptx": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "common-phone-kr": 1,
+      "common-email": 1,
+      "kr-rrn": 1
+    }
+  },
+  "suspect-ko.hwpx": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 1,
+      "common-phone-kr": 1,
+      "kr-driver-license": 1
+    }
+  },
+  "archive-ko.zip": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 4,
+      "common-phone-kr": 4,
+      "common-email": 3,
+      "common-card": 3,
+      "kr-brn": 2,
+      "kr-passport": 1,
+      "kr-driver-license": 1,
+      "kr-health-insurance": 1
+    }
+  },
+  "archive-encrypted-ko.zip": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": null,
+    "error": "encrypted"
+  },
+  "suspect-gdpr-ccpa-en.txt": {
+    "packs": [
+      "kr-pipa",
+      "eu-gdpr",
+      "us-ccpa"
+    ],
+    "expected": {
+      "eu-iban": 2,
+      "de-steuer-id": 1,
+      "fr-nir": 1,
+      "es-dni-nie": 1,
+      "it-codice-fiscale": 1,
+      "nl-bsn": 1,
+      "pl-pesel": 1,
+      "uk-nino": 1,
+      "us-ssn": 1,
+      "us-itin": 1,
+      "us-mbi": 1,
+      "us-passport": 1,
+      "us-aba-routing": 1,
+      "us-phone": 1,
+      "common-email": 1,
+      "us-driver-license": 1
+    }
+  },
+  "suspect-jp.txt": {
+    "packs": [
+      "jp-appi"
+    ],
+    "expected": {
+      "jp-my-number": 2,
+      "jp-residence-card": 1,
+      "jp-passport": 1,
+      "jp-driver-license": 1,
+      "jp-pension": 1,
+      "jp-health-insurance": 1,
+      "jp-phone": 2,
+      "common-email": 1
+    }
+  },
+  "suspect-jp-corporate-on.txt": {
+    "packs": [
+      "jp-appi"
+    ],
+    "optIn": [
+      "jp-corporate-number"
+    ],
+    "expected": {
+      "jp-my-number": 2,
+      "jp-residence-card": 1,
+      "jp-passport": 1,
+      "jp-driver-license": 1,
+      "jp-pension": 1,
+      "jp-health-insurance": 1,
+      "jp-phone": 2,
+      "common-email": 1,
+      "jp-corporate-number": 1
+    }
+  },
+  "clean-lookalikes-ko.txt": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {}
+  },
+  "clean-lookalikes-en.txt": {
+    "packs": [
+      "kr-pipa",
+      "eu-gdpr",
+      "us-ccpa"
+    ],
+    "expected": {}
+  },
+  "clean-lookalikes-jp.txt": {
+    "packs": [
+      "jp-appi"
+    ],
+    "expected": {}
+  },
+  "reupload/v1/customer-list.xlsx": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 3
+    }
+  },
+  "reupload/v2/customer-list.xlsx": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "kr-rrn": 1
+    }
+  },
+  "false-positive-order-ko.txt": {
+    "packs": [
+      "kr-pipa"
+    ],
+    "expected": {
+      "common-card": 1
+    }
+  }
+}

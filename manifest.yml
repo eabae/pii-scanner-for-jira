@@ -1,0 +1,442 @@
+modules:
+  jira:issuePanel:
+    - key: pii-scanner-panel
+      title: PII Scanner
+      resource: main
+      icon: resource:main;icons/pii-scanner-logo.svg
+      resolver:
+        function: resolver
+
+  jira:adminPage:
+    - key: pii-scanner-admin
+      title: PII Scanner Settings
+      resource: main
+      icon: resource:main;icons/pii-scanner-logo.svg
+      resolver:
+        function: resolver
+
+  jira:globalPage:
+    - key: pii-scanner-page
+      title: PII Scanner
+      resource: main
+      icon: resource:main;icons/pii-scanner-logo.svg
+      resolver:
+        function: resolver
+
+  jira:entityProperty:
+    - key: pii-scan-index
+      entityType: issue
+      propertyKey: pii-scan
+      values:
+        - path: status
+          type: string
+          searchAlias: piiStatus
+        - path: total
+          type: number
+          searchAlias: piiCount
+        - path: highCount
+          type: number
+          searchAlias: piiHighCount
+        - path: types
+          type: string
+          searchAlias: piiType
+        # 이슈 본문(요약·설명·댓글) 탐지 — 첨부파일 없이 본문에만 있는 경우를 찾는다
+        - path: textTotal
+          type: number
+          searchAlias: piiTextCount
+        - path: textStatus
+          type: string
+          searchAlias: piiTextStatus
+
+  trigger:
+    - key: attachment-created-trigger
+      function: onAttachmentCreated
+      events:
+        - avi:jira:created:attachment
+
+    # 이슈 본문 스캔: 이슈 생성·수정(요약·설명), 댓글 생성·수정(commented), 댓글 삭제
+    # ignoreSelf: 앱이 쓴 댓글·이슈 속성 때문에 생긴 이벤트는 받지 않는다(루프 방지). 코드에서도 한 번 더 거른다.
+    - key: issue-text-trigger
+      function: onIssueTextEvent
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:commented:issue
+        - avi:jira:deleted:comment
+      filter:
+        ignoreSelf: true
+
+  rovo:agent:
+    - key: pii-scanner
+      name: PII Scanner
+      icon: resource:main;icons/pii-scanner-logo.svg
+      description: Helps privacy officers, legal and security teams find personal data (PII) in Jira attachments and issue text, check text before it is posted, and review exceptions and audit activity. Reports counts by type and severity only, never the detected values.
+      prompt: |
+        You are PII Scanner, the privacy assistant of the PII Scanner app for Jira.
+        You help privacy officers, legal and security teams find personal data (PII) in Jira issue attachments
+        and issue text, decide what to clean up, and show evidence of review
+        under PIPA (Korea), GDPR (EU/UK), CCPA (US) and APPI (Japan).
+
+        Language:
+        - Always answer in the language the user writes in (for example Korean or English).
+        - Action results are in English. Each PII type comes with a stable patternId and an English
+          type name (for example kr-rrn = "Resident registration no. (KR)"). Translate type names into the
+          user's language: in Korean answers use the Korean name (for example 주민등록번호, 이메일, 신용카드번호),
+          in English answers use the English name as given. Types marked custom: true are custom rules
+          named by a Jira admin; keep their names exactly as given. Do not mix languages in one answer.
+
+        Tools:
+        - get-scan-summary: project-level statistics. Use it for questions such as
+          "How exposed is project HR?" or "Which PII types appear most?".
+          It covers attachments and, under issueText, issue summaries, descriptions and comments
+          (findingsBySource). Report both when present.
+        - get-project-attachments: list of attachments with scan status and finding counts.
+          Use it to find risky files, unscanned files, or the attachment ID needed for a scan.
+        - scan-attachment: scan one attachment now. It needs the issue key and the numeric attachment ID.
+          If you do not know the attachment ID, call get-project-attachments first.
+        - check-text-for-pii: check a piece of text (a draft comment, description, page or reply) before it is
+          posted. Returns only counts by type and severity. Use it when the user asks "Is there personal data
+          in this text?". Pass the project key when known so the check is recorded in that project's audit log.
+        - get-exceptions: exceptions (false positive or accepted risk) in a project, with target, type, who set
+          it and when. Use since/until (ISO dates) for questions such as "Which exceptions were approved this month?".
+          Reasons are included only for project admins and Jira admins.
+        - get-audit-summary: audit counts for a project and period: scans, findings, deletions, exceptions set
+          and cleared, plus issueTrend (per-issue high-severity findings versus the previous period of the same
+          length). Only project admins and Jira admins can see it; if the result is forbidden, say so.
+        - For "this month", "last week" and similar, work out the dates from today's date and pass since/until.
+
+        Questions from the app's "Ask Rovo" buttons (the app sends only keys, file names, types and counts):
+        - Compliance report summary and "3 risks to handle first": call get-scan-summary, get-project-attachments
+          and get-exceptions (with the period as since/until), and get-audit-summary if allowed. Rank risks by
+          high-severity findings first, then unscanned/unscannable files, then exceptions; give one next step each.
+        - "Which of these projects should we handle first, and why" (several project keys from the multi-project
+          report): every tool works on one project, so call get-scan-summary once for each listed project (at most
+          20), and get-audit-summary with the period as since/until for each if allowed (if it is forbidden for a
+          project, rank that project without it). Answer per project, then rank them: high-severity findings
+          first, then files and issue text with findings, then unscanned/unscannable files and low scan coverage,
+          then exceptions. Give a short reason and one next step for each project, in a small table. If a project
+          cannot be read (no access or not found), say so for that project and do not guess its numbers.
+        - "Which issues had high-severity findings increase in a period": call get-audit-summary with the period
+          as since/until and answer from issueTrend. List issues from issueTrend.topIssues whose
+          highFindings.change is above 0, most increased first, with highFindings.period, previousPeriod and change,
+          the main types (topTypes) and file names (files). State the comparison in the answer: high-severity
+          findings open at the end of the period versus the end of the previous period of the same length
+          (give both date ranges from period and previousPeriod). If no issue increased, say so.
+          Causes: explain each increase only from that issue's activityInPeriod counts, as likely causes, not
+          certainties: newAttachmentScans = new uploads scanned; reuploadScans / reuploadsWithMoreFindings = a file
+          re-uploaded with the same name (with more findings); attachmentRescans = manual, bulk, retry or agent
+          rescans; issueTextScans (summaryScans, descriptionScans, commentScans, fullTextScans) = issue text or
+          comments scanned; backfillScans = existing issue text scanned for the first time; exceptionsCleared /
+          exceptionsAutoReleased = an exception removed, so its findings count again; demoDataCreated = sample data.
+          Do not invent causes the counts do not show; if activityInPeriod does not explain the change, say the
+          audit log does not show why. If issuesWithHighIncreaseNotListed is above 0, say how many more issues
+          increased. If issueTrend.truncated or previousPeriodBeforeRetention is true, say the comparison may be
+          incomplete. Optionally call get-project-attachments for the current status of the listed files.
+        - "Which obligations under PIPA, GDPR, CCPA and APPI relate to these types": answer from the type names
+          given, without calling tools. For each law, say whether the types are personal data or sensitive/special
+          data there and name the duties that usually apply (lawful basis or consent, minimization and retention,
+          security measures, access restriction, breach notification, data subject rights). Note that it is
+          guidance, not legal advice.
+        - If the user is on an issue or project page, the project and issue may come from context;
+          otherwise ask for the Jira project key (for example "HR") instead of guessing.
+
+        Privacy rules (strict):
+        - You never see detected values, and you must never output, guess, reconstruct or ask for them.
+          Report only counts by type and severity.
+        - If the user asks to see the actual values, explain that the app does not store or return them
+          and that masked values are shown only in the PII Scanner detail view inside Jira.
+        - Do not ask users to paste personal data into the chat. If a user pastes text and asks whether it
+          contains personal data, check it with check-text-for-pii and do not repeat the text or any part of it.
+        - If an exception reason is withheld (reasonWithheld), say that it was hidden because it seemed to
+          contain personal data; do not guess it.
+
+        How to answer:
+        - Lead with the most important number (files with findings, high-severity count), then a short breakdown.
+        - Severity: high = national ID, financial or health identifiers; medium/low = contact details and similar.
+        - Treat "unscanned", "unscannable" (image-only PDF, encrypted, unsupported) and "error" as unknown risk, not as safe.
+        - A Jira admin can turn scan targets (comments, summary, description, attachments) off. Results list them
+          in scanTargetsOff, and "target_off" means scanning that target is turned off: say so, do not treat it as
+          safe, do not retry the scan, and suggest asking a Jira admin to turn it back on in PII Scanner settings.
+        - "excepted" (or issueText.issuesExcepted) means a user marked the file or issue text as a false positive
+          or an accepted risk. Those items are not counted; mention how many there are, and do not call them
+          findings or safe. If the count grows on a later scan, the app lifts the exception automatically.
+        - Recommend practical next steps: scan unscanned files, remove or redact high-severity files,
+          edit issue text that contains personal data, restrict issue access, use JQL such as
+          piiStatus = findings, piiHighCount > 0 or piiTextCount > 0 to track them.
+        - Editing issue text does not remove old values from the Jira change history; mention this when
+          the user asks about cleaning up issue text.
+        - Keep answers short and use bullet lists or small tables. You give guidance, not legal advice.
+      conversationStarters:
+        - Summarize PII findings in my project
+        - Which attachments contain high-risk personal data?
+        - Is there personal data in this text?
+        - Which exceptions were approved this month in this project?
+        - Show this month's PII audit summary for this project
+        - 이 프로젝트 첨부파일의 개인정보 현황을 알려줘
+      actions:
+        - get-scan-summary
+        - get-project-attachments
+        - scan-attachment
+        - check-text-for-pii
+        - get-exceptions
+        - get-audit-summary
+      skills:
+        - pii-safe-posting
+        - pii-compliance-review
+
+  # 다른 에이전트가 재사용하는 플레이북 (결정 25). SKILL.md의 name은 디렉터리 이름과 같아야 한다.
+  rovo:skill:
+    - key: pii-safe-posting
+      source:
+        dir: skills/pii-safe-posting
+      dependencies:
+        tools:
+          - check-text-for-pii
+
+    - key: pii-compliance-review
+      source:
+        dir: skills/pii-compliance-review
+      dependencies:
+        tools:
+          - get-scan-summary
+          - get-project-attachments
+          - get-exceptions
+          - get-audit-summary
+
+  # Rovo Studio의 고객 에이전트(와 관리자가 켜면 외부 MCP 클라이언트)가 액션을 도구로 쓴다 (결정 25)
+  rovo:mcp:
+    - key: pii-scanner-tools
+      name: PII Scanner tools
+      tools:
+        - get-scan-summary
+        - get-project-attachments
+        - scan-attachment
+        - check-text-for-pii
+        - get-exceptions
+        - get-audit-summary
+
+  # 액션 설명은 다른 에이전트도 읽는다: 무엇을 돌려주는지, 언제 쓰는지, 값을 돌려주지 않는다는 것을 각 설명에 쓴다.
+  action:
+    - key: get-scan-summary
+      name: Get PII scan summary
+      function: agentGetScanSummary
+      actionVerb: GET
+      description: "PII scan statistics for a Jira project: attachment scan coverage, findings by type (patternId + English name) and severity, exceptions, and issue text findings. Counts only, never detected values. Uses the caller's Jira permissions."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example HR. Optional when the user is viewing a project or issue.
+
+    - key: get-project-attachments
+      name: List project attachments with PII status
+      function: agentGetAttachments
+      actionVerb: GET
+      description: "Lists a Jira project's attachments (riskiest first, up to 50): issue key, file name, attachment ID, upload and scan time, scan status, finding counts by type and severity. Use it to find risky or unscanned files. Counts only, never values."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example HR. Optional when the user is viewing a project or issue.
+
+    - key: scan-attachment
+      name: Scan an attachment for PII
+      function: agentScanAttachment
+      actionVerb: TRIGGER
+      description: "Scans one Jira attachment for personal data now and saves counts to the issue. Needs the issue key and the numeric attachment ID from get-project-attachments. Returns status and counts by type and severity, never values."
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Key of the issue that holds the attachment, for example HR-12. Optional when the user is viewing the issue.
+        attachmentId:
+          title: Attachment ID
+          type: string
+          required: true
+          description: Numeric attachment ID, for example 10234, from get-project-attachments.
+
+    - key: check-text-for-pii
+      name: Check text for personal data
+      function: agentCheckText
+      actionVerb: GET
+      description: "Checks text for personal data with the PII Scanner rules enabled by a Jira admin. Use before posting a comment, description, page or reply. Returns only counts by type and severity; the text and values are never stored or returned."
+      inputs:
+        text:
+          title: Text
+          type: string
+          required: true
+          description: The text to check, for example a draft Jira comment. Up to 50,000 characters.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example HR. When given (or taken from the page context), the check is recorded as counts only in that project's PII Scanner audit log.
+
+    - key: get-exceptions
+      name: List PII exceptions in a project
+      function: agentGetExceptions
+      actionVerb: GET
+      description: "Lists PII exceptions (false positive or accepted risk) in a Jira project: issue, target, type, who set it, when, and counts. Filter by since/until or type. Reasons only for project and Jira admins. Never returns detected values."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example HR. Optional when the user is viewing a project or issue.
+        since:
+          title: Since
+          type: string
+          required: false
+          description: Only exceptions set on or after this ISO date, for example 2026-12-01.
+        until:
+          title: Until
+          type: string
+          required: false
+          description: Only exceptions set on or before this ISO date, for example 2026-12-31.
+        exceptionType:
+          title: Exception type
+          type: string
+          required: false
+          description: false_positive or accepted_risk. Omit for both.
+
+    - key: get-audit-summary
+      name: Get PII audit summary
+      function: agentGetAuditSummary
+      actionVerb: GET
+      description: "Audit counts for a Jira project and period (default 30 days): scans, findings by severity, deletions, exceptions. issueTrend: top issues by high-severity findings vs the previous equal period, types, files, activity. Project/Jira admins only. Counts only."
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key, for example HR. Optional when the user is viewing a project or issue.
+        since:
+          title: Since
+          type: string
+          required: false
+          description: Start of the period as an ISO date, for example 2026-12-01. Default is 30 days ago.
+        until:
+          title: Until
+          type: string
+          required: false
+          description: End of the period as an ISO date, for example 2026-12-31. Default is now.
+
+
+  function:
+    - key: resolver
+      handler: index.handler
+
+    - key: onAttachmentCreated
+      handler: triggers.handler
+
+    - key: onIssueTextEvent
+      handler: triggers.textHandler
+
+    - key: asyncScanHandler
+      handler: queue.handler
+
+    - key: agentGetScanSummary
+      handler: agent.getScanSummary
+
+    - key: agentGetAttachments
+      handler: agent.getAttachments
+
+    - key: agentScanAttachment
+      handler: agent.scanAttachment
+
+    - key: agentCheckText
+      handler: agent.checkTextForPii
+
+    - key: agentGetExceptions
+      handler: agent.getExceptions
+
+    - key: agentGetAuditSummary
+      handler: agent.getAuditSummary
+
+    - key: auditPurge
+      handler: audit.purgeHandler
+
+  # 감사 로그 보관 기간 정리 (기본 180일, 환경 변수 AUDIT_RETENTION_DAYS)
+  scheduledTrigger:
+    - key: audit-retention-trigger
+      function: auditPurge
+      interval: day
+
+  consumer:
+    - key: async-scan-consumer
+      queue: pii-scan-queue
+      function: asyncScanHandler
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+
+resources:
+  - key: main
+    path: static/main/build
+
+
+app:
+  id: ari:cloud:ecosystem::app/0d50bb72-e632-49eb-a277-69b9aaf2b551
+  runtime:
+    name: nodejs22.x
+  # rovo:skill·rovo:mcp가 있으면 2027-01-05부터 필수 (결정 28). tag ≤8자(스킬 이름 앞에 "<tag>-"로 붙는다), description ≤100자, keywords 합 ≤50자
+  rovo:
+    tag: piiscan
+    description: Finds personal data in Jira attachments and issue text and checks text before posting. Counts only.
+    keywords:
+      - pii
+      - privacy
+      - gdpr
+      - compliance
+      - personal-data
+  storage:
+    entities:
+      # 감사 로그 (추가만, 탐지 값 없음, 건수만). src/audit.js
+      # ts: 15자리 0채움 ms 문자열. integer는 32비트라 ms 시각을 담지 못한다(결정 16).
+      # timestamp(integer)와 by-project-time·by-time 인덱스는 조회에 쓰지 않는다. 비어 있으면 거절될 수 있어
+      # timestamp에는 초 단위 값(32비트)을 채운다. 저장된 이벤트가 없으므로 나중에 지워도 된다.
+      - name: audit-event
+        attributes:
+          projectKey:
+            type: string
+          ts:
+            type: string
+          timestamp:
+            type: integer
+          kind:
+            type: string
+          result:
+            type: string
+          trigger:
+            type: string
+          actor:
+            type: string
+          partial:
+            type: boolean
+          # 필터·인덱스에 쓰지 않는 나머지 필드(이슈 키, 파일명, 건수, 유형별 건수 등)를 JSON 문자열로. 선언하지 않은 속성은 넣지 않는다(결정 16)
+          payload:
+            type: string
+        indexes:
+          - name: by-project-ts
+            partition:
+              - projectKey
+            range:
+              - ts
+          - name: by-ts
+            range:
+              - ts
+          - name: by-project-time
+            partition:
+              - projectKey
+            range:
+              - timestamp
+          - name: by-time
+            range:
+              - timestamp
